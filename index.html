@@ -1,0 +1,796 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Joel's Time Off</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=DM+Mono:wght@300;400;500&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --cream: #f5f0e8;
+    --warm-white: #faf8f3;
+    --ink: #1a1a18;
+    --forest: #2d5016;
+    --sage: #7a9e5a;
+    --rust: #c4541a;
+    --gold: #d4a843;
+    --muted: #8a8578;
+    --border: #d4cfc4;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--cream);
+    color: var(--ink);
+    font-family: 'DM Sans', sans-serif;
+    min-height: 100vh;
+    padding: 0;
+  }
+
+  /* HEADER */
+  header {
+    background: var(--forest);
+    color: var(--cream);
+    padding: 48px 60px 40px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  header::before {
+    content: '';
+    position: absolute;
+    top: -60px; right: -60px;
+    width: 300px; height: 300px;
+    border-radius: 50%;
+    background: rgba(212, 168, 67, 0.15);
+  }
+
+  header::after {
+    content: '';
+    position: absolute;
+    bottom: -40px; left: 40%;
+    width: 200px; height: 200px;
+    border-radius: 50%;
+    background: rgba(122, 158, 90, 0.2);
+  }
+
+  .header-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 12px;
+  }
+
+  header h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(36px, 6vw, 64px);
+    font-weight: 400;
+    line-height: 1.1;
+    margin-bottom: 8px;
+  }
+
+  header h1 em {
+    font-style: italic;
+    color: var(--gold);
+  }
+
+  .header-sub {
+    font-size: 14px;
+    color: rgba(245, 240, 232, 0.6);
+    font-weight: 300;
+    margin-top: 12px;
+  }
+
+  /* MAIN LAYOUT */
+  main {
+    display: grid;
+    grid-template-columns: 1fr 380px;
+    grid-template-rows: auto auto;
+    gap: 0;
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 40px 40px 60px;
+    gap: 32px;
+  }
+
+  /* CALENDAR */
+  .calendar-section {
+    background: var(--warm-white);
+    border: 1px solid var(--border);
+    border-radius: 2px;
+    overflow: hidden;
+  }
+
+  .section-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 20px 28px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .section-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 22px;
+    font-weight: 400;
+  }
+
+  .section-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  .calendar-nav {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+
+  .nav-btn {
+    background: none;
+    border: 1px solid var(--border);
+    width: 32px; height: 32px;
+    cursor: pointer;
+    font-size: 16px;
+    color: var(--ink);
+    display: flex; align-items: center; justify-content: center;
+    transition: all 0.2s;
+    border-radius: 1px;
+  }
+
+  .nav-btn:hover { background: var(--forest); color: var(--cream); border-color: var(--forest); }
+
+  #month-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 13px;
+    letter-spacing: 1px;
+    min-width: 130px;
+    text-align: center;
+    text-transform: uppercase;
+  }
+
+  .calendar-grid {
+    padding: 20px 28px 28px;
+  }
+
+  .day-headers {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    margin-bottom: 8px;
+  }
+
+  .day-header {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--muted);
+    text-align: center;
+    padding: 6px 0;
+  }
+
+  .days-grid {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 4px;
+  }
+
+  .day-cell {
+    aspect-ratio: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+    padding: 6px 4px;
+    border-radius: 2px;
+    cursor: pointer;
+    transition: background 0.15s;
+    position: relative;
+    min-height: 52px;
+  }
+
+  .day-cell:hover { background: rgba(45, 80, 22, 0.06); }
+  .day-cell.other-month { opacity: 0.3; }
+  .day-cell.today {
+    background: var(--forest);
+    color: var(--cream);
+  }
+  .day-cell.today:hover { background: var(--forest); }
+
+  .day-number {
+    font-family: 'DM Mono', monospace;
+    font-size: 13px;
+    font-weight: 500;
+    line-height: 1;
+    margin-bottom: 4px;
+  }
+
+  .day-dots {
+    display: flex;
+    gap: 2px;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+
+  .dot {
+    width: 5px; height: 5px;
+    border-radius: 50%;
+  }
+
+  .dot-bike { background: var(--sage); }
+  .dot-task { background: var(--rust); }
+  .dot-interview { background: var(--gold); }
+
+  /* Legend */
+  .legend {
+    display: flex;
+    gap: 20px;
+    padding: 16px 28px;
+    border-top: 1px solid var(--border);
+    flex-wrap: wrap;
+  }
+
+  .legend-item {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    color: var(--muted);
+  }
+
+  /* SIDEBAR */
+  .sidebar {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+  }
+
+  /* TODO LIST */
+  .todo-section {
+    background: var(--warm-white);
+    border: 1px solid var(--border);
+    border-radius: 2px;
+    overflow: hidden;
+  }
+
+  .todo-list {
+    padding: 0 0 8px;
+  }
+
+  .todo-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 12px 20px;
+    border-bottom: 1px solid rgba(212, 207, 196, 0.4);
+    cursor: pointer;
+    transition: background 0.15s;
+  }
+
+  .todo-item:hover { background: rgba(45, 80, 22, 0.04); }
+  .todo-item:last-child { border-bottom: none; }
+
+  .todo-check {
+    width: 18px; height: 18px;
+    border: 1.5px solid var(--border);
+    border-radius: 2px;
+    flex-shrink: 0;
+    margin-top: 1px;
+    transition: all 0.2s;
+    display: flex; align-items: center; justify-content: center;
+  }
+
+  .todo-item.done .todo-check {
+    background: var(--sage);
+    border-color: var(--sage);
+  }
+
+  .todo-item.done .todo-check::after {
+    content: '✓';
+    color: white;
+    font-size: 11px;
+    font-weight: bold;
+  }
+
+  .todo-text {
+    font-size: 14px;
+    line-height: 1.4;
+    color: var(--ink);
+    transition: all 0.2s;
+  }
+
+  .todo-item.done .todo-text {
+    text-decoration: line-through;
+    color: var(--muted);
+  }
+
+  .todo-category {
+    font-family: 'DM Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-top: 2px;
+  }
+
+  /* SUGGESTION FORM */
+  .form-section {
+    background: var(--forest);
+    color: var(--cream);
+    border-radius: 2px;
+    overflow: hidden;
+  }
+
+  .form-section .section-header {
+    border-bottom-color: rgba(245, 240, 232, 0.15);
+  }
+
+  .form-section .section-title {
+    color: var(--cream);
+  }
+
+  .form-section .section-label {
+    color: var(--gold);
+  }
+
+  .form-body {
+    padding: 20px 20px 24px;
+  }
+
+  .form-body p {
+    font-size: 13px;
+    color: rgba(245, 240, 232, 0.65);
+    margin-bottom: 16px;
+    line-height: 1.5;
+  }
+
+  .form-group {
+    margin-bottom: 14px;
+  }
+
+  .form-group label {
+    display: block;
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 6px;
+  }
+
+  .form-group input,
+  .form-group textarea,
+  .form-group select {
+    width: 100%;
+    background: rgba(245, 240, 232, 0.1);
+    border: 1px solid rgba(245, 240, 232, 0.2);
+    color: var(--cream);
+    padding: 10px 12px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    border-radius: 1px;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+
+  .form-group input::placeholder,
+  .form-group textarea::placeholder { color: rgba(245, 240, 232, 0.35); }
+  .form-group input:focus,
+  .form-group textarea:focus { border-color: var(--gold); }
+
+  .form-group textarea { resize: vertical; min-height: 80px; }
+
+  .submit-btn {
+    width: 100%;
+    background: var(--gold);
+    color: var(--ink);
+    border: none;
+    padding: 12px;
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    cursor: pointer;
+    border-radius: 1px;
+    transition: all 0.2s;
+    margin-top: 4px;
+  }
+
+  .submit-btn:hover { background: #e8b84d; transform: translateY(-1px); }
+  .submit-btn:active { transform: translateY(0); }
+
+  .success-msg {
+    display: none;
+    background: rgba(122, 158, 90, 0.2);
+    border: 1px solid var(--sage);
+    padding: 12px;
+    border-radius: 1px;
+    font-size: 13px;
+    color: #aed18a;
+    text-align: center;
+    margin-top: 12px;
+  }
+
+  /* DAILY RHYTHM */
+  .rhythm-section {
+    background: var(--warm-white);
+    border: 1px solid var(--border);
+    border-radius: 2px;
+    overflow: hidden;
+  }
+
+  .rhythm-item {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 12px 20px;
+    border-bottom: 1px solid rgba(212, 207, 196, 0.4);
+  }
+
+  .rhythm-item:last-child { border-bottom: none; }
+
+  .rhythm-time {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    color: var(--muted);
+    min-width: 55px;
+  }
+
+  .rhythm-icon {
+    font-size: 18px;
+    width: 28px;
+    text-align: center;
+  }
+
+  .rhythm-label {
+    font-size: 13px;
+    color: var(--ink);
+  }
+
+  /* STATS BAR */
+  .stats-bar {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1px;
+    background: var(--border);
+    border: 1px solid var(--border);
+    border-radius: 2px;
+    overflow: hidden;
+    grid-column: 1 / -1;
+  }
+
+  .stat {
+    background: var(--warm-white);
+    padding: 20px 24px;
+    text-align: center;
+  }
+
+  .stat-number {
+    font-family: 'Playfair Display', serif;
+    font-size: 36px;
+    font-weight: 700;
+    color: var(--forest);
+    line-height: 1;
+    display: block;
+  }
+
+  .stat-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-top: 6px;
+    display: block;
+  }
+
+  @media (max-width: 900px) {
+    main { grid-template-columns: 1fr; }
+    header { padding: 32px 24px; }
+    main { padding: 24px 16px 40px; }
+    .stats-bar { grid-template-columns: repeat(3, 1fr); }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-label">Sabbatical Journal — 2026</div>
+  <h1>Joel's<br><em>Time Off</em></h1>
+  <p class="header-sub">Cycling, cooking, and taking life at a different pace.</p>
+</header>
+
+<main>
+
+  <!-- STATS BAR -->
+  <div class="stats-bar" style="grid-column: 1 / -1;">
+    <div class="stat">
+      <span class="stat-number" id="days-off">0</span>
+      <span class="stat-label">Jours off</span>
+    </div>
+    <div class="stat">
+      <span class="stat-number" id="tasks-done">0</span>
+      <span class="stat-label">Tâches faites</span>
+    </div>
+    <div class="stat">
+      <span class="stat-number">∞</span>
+      <span class="stat-label">Café bu</span>
+    </div>
+  </div>
+
+  <!-- CALENDAR -->
+  <div class="calendar-section">
+    <div class="section-header">
+      <div>
+        <div class="section-label">Vue mensuelle</div>
+        <div class="section-title">Calendrier</div>
+      </div>
+      <div class="calendar-nav">
+        <button class="nav-btn" onclick="changeMonth(-1)">‹</button>
+        <span id="month-label"></span>
+        <button class="nav-btn" onclick="changeMonth(1)">›</button>
+      </div>
+    </div>
+    <div class="calendar-grid">
+      <div class="day-headers">
+        <div class="day-header">Lun</div>
+        <div class="day-header">Mar</div>
+        <div class="day-header">Mer</div>
+        <div class="day-header">Jeu</div>
+        <div class="day-header">Ven</div>
+        <div class="day-header">Sam</div>
+        <div class="day-header">Dim</div>
+      </div>
+      <div class="days-grid" id="days-grid"></div>
+    </div>
+    <div class="legend">
+      <div class="legend-item"><div class="dot dot-bike"></div> Vélo quotidien</div>
+      <div class="legend-item"><div class="dot dot-task"></div> Tâche</div>
+      <div class="legend-item"><div class="dot dot-interview"></div> Interview</div>
+    </div>
+  </div>
+
+  <!-- SIDEBAR -->
+  <div class="sidebar">
+
+    <!-- TODO LIST -->
+    <div class="todo-section">
+      <div class="section-header">
+        <div>
+          <div class="section-label">Liste de tâches</div>
+          <div class="section-title">À faire</div>
+        </div>
+      </div>
+      <div class="todo-list" id="todo-list"></div>
+    </div>
+
+    <!-- DAILY RHYTHM -->
+    <div class="rhythm-section">
+      <div class="section-header">
+        <div>
+          <div class="section-label">Routine</div>
+          <div class="section-title">Rythme quotidien</div>
+        </div>
+      </div>
+      <div class="rhythm-item">
+        <span class="rhythm-time">7h00</span>
+        <span class="rhythm-icon">☕</span>
+        <span class="rhythm-label">Café & lecture</span>
+      </div>
+      <div class="rhythm-item">
+        <span class="rhythm-time">8h30</span>
+        <span class="rhythm-icon">🚲</span>
+        <span class="rhythm-label">Vélo — quotidien</span>
+      </div>
+      <div class="rhythm-item">
+        <span class="rhythm-time">11h00</span>
+        <span class="rhythm-icon">🔧</span>
+        <span class="rhythm-label">Projets maison</span>
+      </div>
+      <div class="rhythm-item">
+        <span class="rhythm-time">14h00</span>
+        <span class="rhythm-icon">🍕</span>
+        <span class="rhythm-label">Cuisine & pâte à pizza</span>
+      </div>
+      <div class="rhythm-item">
+        <span class="rhythm-time">17h00</span>
+        <span class="rhythm-icon">🌿</span>
+        <span class="rhythm-label">Jardin & terrasse</span>
+      </div>
+    </div>
+
+    <!-- SUGGESTION FORM -->
+    <div class="form-section">
+      <div class="section-header">
+        <div>
+          <div class="section-label">Pour ma femme 💛</div>
+          <div class="section-title">Suggérer une tâche</div>
+        </div>
+      </div>
+      <div class="form-body">
+        <p>Tu as quelque chose à ajouter à ma liste ? Je le recevrai par courriel.</p>
+        <div class="form-group">
+          <label>Tâche</label>
+          <input type="text" id="task-input" placeholder="Ex: acheter du lait...">
+        </div>
+        <div class="form-group">
+          <label>Priorité</label>
+          <select id="priority-input">
+            <option value="normale">Normale</option>
+            <option value="urgente">Urgente !</option>
+            <option value="quand-tu-peux">Quand tu peux</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Note (optionnel)</label>
+          <textarea id="note-input" placeholder="Détails..."></textarea>
+        </div>
+        <button class="submit-btn" onclick="sendSuggestion()">✉ Envoyer à Joel</button>
+        <div class="success-msg" id="success-msg">✓ Message envoyé ! Joel a reçu ta suggestion.</div>
+      </div>
+    </div>
+
+  </div>
+</main>
+
+<script>
+  // ─── TODO DATA ───────────────────────────────────────────────
+  const todos = [
+    { text: "Réparer le Toyota Highlander", category: "auto", done: false },
+    { text: "Sortir les chaises de la terrasse", category: "extérieur", done: false },
+    { text: "Chercher du sel à Costco (piscine)", category: "piscine", done: false },
+    { text: "Enlever le gazon mort", category: "jardin", done: false },
+    { text: "Préparer la pâte à pizza", category: "cuisine", done: false },
+    { text: "Acheter des semences de gazon", category: "jardin", done: false },
+    { text: "Rangement équipement d'hiver", category: "maison", done: false },
+    { text: "Remplir les bonbonnes de propane (Costco)", category: "bbq", done: false },
+    { text: "Interview — VP Sales · Bombardier (Today)", category: "career", done: false },
+    { text: "Interview — Director of Sales · Caterpillar · Thu Apr 24 @ 4:00 PM", category: "career", done: false },
+    { text: "Interview — VP Sales · Cummins · Mon Apr 28 @ 3:00 PM", category: "career", done: false },
+    { text: "Interview — National Sales Manager · Nvidia · Tue Apr 29 @ 8:30 AM", category: "career", done: false },
+    { text: "Remove blue tarp", category: "outdoor", done: false },
+  ];
+
+  // ─── RENDER TODOS ────────────────────────────────────────────
+  function renderTodos() {
+    const list = document.getElementById('todo-list');
+    list.innerHTML = todos.map((t, i) => `
+      <div class="todo-item ${t.done ? 'done' : ''}" onclick="toggleTodo(${i})">
+        <div class="todo-check"></div>
+        <div>
+          <div class="todo-text">${t.text}</div>
+          <div class="todo-category">${t.category}</div>
+        </div>
+      </div>
+    `).join('');
+    updateStats();
+  }
+
+  function toggleTodo(i) {
+    todos[i].done = !todos[i].done;
+    renderTodos();
+  }
+
+  function updateStats() {
+    const done = todos.filter(t => t.done).length;
+    document.getElementById('tasks-done').textContent = done;
+    const start = new Date('2026-04-21');
+    const today = new Date();
+    const diff = Math.max(0, Math.floor((today - start) / 86400000));
+    document.getElementById('days-off').textContent = diff;
+  }
+
+  // ─── CALENDAR ────────────────────────────────────────────────
+  let currentDate = new Date();
+  const months = ['Janvier','Février','Mars','Avril','Mai','Juin','Juillet','Août','Septembre','Octobre','Novembre','Décembre'];
+
+  function renderCalendar() {
+    const year = currentDate.getFullYear();
+    const month = currentDate.getMonth();
+    document.getElementById('month-label').textContent = `${months[month]} ${year}`;
+
+    const today = new Date();
+    const firstDay = new Date(year, month, 1);
+    const lastDay = new Date(year, month + 1, 0);
+
+    // Monday-first offset
+    let startDow = firstDay.getDay();
+    startDow = startDow === 0 ? 6 : startDow - 1;
+
+    const grid = document.getElementById('days-grid');
+    grid.innerHTML = '';
+
+    // Prev month padding
+    const prevLast = new Date(year, month, 0).getDate();
+    for (let i = startDow - 1; i >= 0; i--) {
+      const cell = document.createElement('div');
+      cell.className = 'day-cell other-month';
+      cell.innerHTML = `<span class="day-number">${prevLast - i}</span>`;
+      grid.appendChild(cell);
+    }
+
+    // Current month days
+    for (let d = 1; d <= lastDay.getDate(); d++) {
+      const isToday = d === today.getDate() && month === today.getMonth() && year === today.getFullYear();
+      const isSabbatical = new Date(year, month, d) >= new Date('2026-04-21');
+
+      const cell = document.createElement('div');
+      cell.className = 'day-cell' + (isToday ? ' today' : '');
+      
+      let dots = '';
+      if (isSabbatical) {
+        dots += `<div class="dot dot-bike" title="Vélo"></div>`;
+      }
+      const dow = new Date(year, month, d).getDay();
+      // Real interview dates
+      const interviewDates = {
+        '2026-4-21': 'VP Sales · Bombardier',
+        '2026-4-24': 'Director of Sales · Caterpillar 4PM',
+        '2026-4-28': 'VP Sales · Cummins 3PM',
+        '2026-4-29': 'National Sales Manager · Nvidia 8:30AM',
+      };
+      const dateKey = `${year}-${month+1}-${d}`;
+      if (interviewDates[dateKey]) {
+        dots += `<div class="dot dot-interview" title="${interviewDates[dateKey]}"></div>`;
+      }
+
+      cell.innerHTML = `<span class="day-number">${d}</span><div class="day-dots">${dots}</div>`;
+      grid.appendChild(cell);
+    }
+
+    // Next month padding
+    const totalCells = startDow + lastDay.getDate();
+    const remaining = totalCells % 7 === 0 ? 0 : 7 - (totalCells % 7);
+    for (let i = 1; i <= remaining; i++) {
+      const cell = document.createElement('div');
+      cell.className = 'day-cell other-month';
+      cell.innerHTML = `<span class="day-number">${i}</span>`;
+      grid.appendChild(cell);
+    }
+  }
+
+  function changeMonth(dir) {
+    currentDate.setMonth(currentDate.getMonth() + dir);
+    renderCalendar();
+  }
+
+  // ─── EMAIL SUGGESTION ────────────────────────────────────────
+  function sendSuggestion() {
+    const task = document.getElementById('task-input').value.trim();
+    const priority = document.getElementById('priority-input').value;
+    const note = document.getElementById('note-input').value.trim();
+
+    if (!task) {
+      document.getElementById('task-input').style.borderColor = 'var(--rust)';
+      return;
+    }
+
+    const subject = encodeURIComponent(`Suggestion de tâche — ${task}`);
+    const body = encodeURIComponent(
+      `Bonjour Joel,\n\nVoici une nouvelle tâche pour ta liste :\n\n📋 Tâche : ${task}\n⚡ Priorité : ${priority}${note ? '\n📝 Note : ' + note : ''}\n\nBonne journée ! 💛`
+    );
+
+    window.location.href = `mailto:joelsalama33@gmail.com?subject=${subject}&body=${body}`;
+
+    document.getElementById('success-msg').style.display = 'block';
+    document.getElementById('task-input').value = '';
+    document.getElementById('note-input').value = '';
+    document.getElementById('priority-input').value = 'normale';
+
+    setTimeout(() => {
+      document.getElementById('success-msg').style.display = 'none';
+    }, 4000);
+  }
+
+  // ─── INIT ─────────────────────────────────────────────────────
+  renderCalendar();
+  renderTodos();
+</script>
+</body>
+</html>
